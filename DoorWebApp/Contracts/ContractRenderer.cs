@@ -138,6 +138,7 @@ namespace DoorWebApp.Contracts
             var fee = await ctx.TblStudentPermissionFee
                           .Include(f => f.StudentPermission).ThenInclude(p => p!.Course).ThenInclude(c => c!.CourseFee)
                           .Include(f => f.Payment)
+                          .Include(f => f.StudentPermission).ThenInclude(p => p!.Teacher)
                           .FirstOrDefaultAsync(f => f.Id == feeId && !f.IsDelete)
                       ?? throw new InvalidOperationException("查無繳費期別");
             var permission = fee.StudentPermission ?? throw new InvalidOperationException("繳費期別沒有對應的課程");
@@ -239,6 +240,10 @@ namespace DoorWebApp.Contracts
             v["SerialNo"] = serialNo.ToString();
             v["Category"] = category;
             v["CourseName"] = permission.Course?.Name ?? "";
+            // 教師帶入系統上的老師顯示名稱（例如「Car」「小朝」）
+            var teacherName = permission.Teacher is { IsDelete: false } t ? t.DisplayName : null;
+            if (string.IsNullOrWhiteSpace(teacherName)) data.Missing.Add("授課教師（學生權限未指定老師）");
+            v["TeacherName"] = teacherName ?? "";
             v["Format"] = $"{(isIndividual ? "個別" : "團體")}；{mode}";
             // 教室以編號呈現（教室資料的 Id），不揭露系統上的教室名稱
             v["Classroom"] = first?.s.Classroom is { } room ? $"{room.Id}號教室" : "依已確認課表";
