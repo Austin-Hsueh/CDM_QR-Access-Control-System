@@ -37,6 +37,7 @@ namespace DoorDB
         public virtual DbSet<TblTeacherSettlement> TblTeacherSettlement { get; set; } = null!;
         public virtual DbSet<TblStudentPermissionFee> TblStudentPermissionFee { get; set; } = null!;        public virtual DbSet<TblCloseAccount> TblCloseAccount { get; set; } = null!;
         public virtual DbSet<TblRefund> TblRefund { get; set; } = null!;
+        public virtual DbSet<TblContract> TblContract { get; set; } = null!;
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
@@ -273,6 +274,13 @@ namespace DoorDB
                 .HasOne(ts => ts.Teacher)
                 .WithOne(u => u.TeacherSettlement)
                 .HasForeignKey<TblTeacherSettlement>(ts => ts.TeacherId);
+
+            // 契約須保存至少五年：刪除使用者時不得連帶刪除契約
+            modelBuilder.Entity<TblContract>()
+                .HasOne(c => c.User)
+                .WithMany()
+                .HasForeignKey(c => c.UserId)
+                .OnDelete(DeleteBehavior.Restrict);
 
             // 設置 TblCourseFee 與 TblCourse (CourseId) 一對一關聯
             // CourseId 是外鍵,在 TblCourseFee 端,已設 UNIQUE 約束

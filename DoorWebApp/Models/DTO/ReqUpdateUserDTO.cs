@@ -83,5 +83,14 @@
         /// 關係稱謂
         /// </summary>
         public string relationshipTitle { get; set; } = "";
+
+        // 契約用欄位：null = 不更新，"" = 清空
+        public string? birthday { get; set; }
+        public string? gender { get; set; }
+        public string? guardianName { get; set; }
+        public string? guardianRelationship { get; set; }
+        public string? guardianPhone { get; set; }
+        public string? guardianAddress { get; set; }
+        public string? guardianEmail { get; set; }
     }
 }

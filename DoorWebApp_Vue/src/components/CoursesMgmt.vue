@@ -91,6 +91,7 @@
       <!-- <el-form-item label="開放課程費用" prop="openCourseAmount">
         <el-input-number style="width:90%" v-model="createFormData.openCourseAmount" :controls="false"/>
       </el-form-item> -->
+      <CourseContractFields :form="createFormData" />
       <el-form-item label="課程說明/備註" prop="remark">
         <el-input style="width:90%" type="textarea" :rows="3" v-model="createFormData.remark"/>
       </el-form-item>
@@ -160,6 +161,7 @@
       <!-- <el-form-item label="開放課程費用" prop="openCourseAmount">
         <el-input-number style="width:90%" v-model="updateFormData.openCourseAmount" :controls="false"/>
       </el-form-item> -->
+      <CourseContractFields :form="updateFormData" />
       <el-form-item label="課程說明/備註" prop="remark">
         <el-input style="width:90%" type="textarea" :rows="3" v-model="updateFormData.remark"/>
       </el-form-item>
@@ -217,6 +219,7 @@ import { M_IUsers } from "@/models/M_IUser";
 import { M_ICreateRuleForm, M_IUpdateRuleForm, M_IDeleteRuleForm } from '@/models/M_IRuleForm';
 import { FormInstance, FormRules, ElNotification, NotificationParams, ElMessageBox  } from 'element-plus';
 import {M_ICourseOptions} from "@/models/M_ICourseOptions";
+import CourseContractFields from "@/components/CourseContractFields.vue";
 import {M_ICourseTypeOptions} from "@/models/M_ICourseTypeOptions"; 
 import { de } from "element-plus/es/locale";
 
@@ -274,6 +277,11 @@ const onEdit = (item: M_ICourseOptions) => {
   updateFormData.splitRatio = item.splitRatio;
   // updateFormData.openCourseAmount = item.openCourseAmount;
   updateFormData.remark = item.remark;
+  updateFormData.category = item.category ?? undefined;
+  updateFormData.planType = item.planType ?? 0;
+  updateFormData.minutesPerLesson = item.minutesPerLesson ?? undefined;
+  updateFormData.singleLessonPrice = item.singleLessonPrice ?? undefined;
+  updateFormData.maxStudents = item.maxStudents ?? undefined;
   isShowEditRoleDialog.value = true;
 }
 
@@ -490,7 +498,12 @@ const createFormData = reactive<M_ICourseOptions>({
   hours: undefined,
   splitRatio: undefined,
   // openCourseAmount: undefined,
-  remark: undefined
+  remark: undefined,
+  category: undefined,
+  planType: 0,
+  minutesPerLesson: undefined,
+  singleLessonPrice: undefined,
+  maxStudents: undefined
 })
 
 // 編輯課程表單
@@ -507,7 +520,12 @@ const updateFormData = reactive<M_ICourseOptions>({
  hours: undefined,
  splitRatio: undefined,
 //  openCourseAmount: undefined,
- remark: undefined
+ remark: undefined,
+ category: undefined,
+ planType: 0,
+ minutesPerLesson: undefined,
+ singleLessonPrice: undefined,
+ maxStudents: undefined
 })
 
 const deleteFormData = reactive<M_ICourseOptions>({

@@ -87,6 +87,13 @@
         parameter_error = 1305,
         data_not_found = 1306,
 
+        // 契約相關錯誤代碼
+        contract_not_found = 1401,
+        contract_data_incomplete = 1402,
+        contract_state_invalid = 1403,
+        contract_code_invalid = 1405,
+        contract_forbidden = 1406,
+
         duplicate_data = 2000
     }
 

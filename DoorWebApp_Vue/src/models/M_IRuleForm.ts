@@ -1,4 +1,15 @@
-export interface M_ICreateRuleForm {
+/** 契約用的學生資料欄位（後端：未傳 = 不更新，"" = 清空） */
+export interface M_IContractUserFields {
+  birthday?: string;          // yyyy-MM-dd
+  gender?: string;
+  guardianName?: string;
+  guardianRelationship?: string;
+  guardianPhone?: string;
+  guardianAddress?: string;
+  guardianEmail?: string;
+}
+
+export interface M_ICreateRuleForm extends M_IContractUserFields {
   username: string;
   displayName: string;
   email: string;
@@ -15,7 +26,7 @@ export interface M_ICreateRuleForm {
 
 }
 
-export interface M_IUpdateRuleForm {
+export interface M_IUpdateRuleForm extends M_IContractUserFields {
   userId: number;
   username: string;
   displayName: string;

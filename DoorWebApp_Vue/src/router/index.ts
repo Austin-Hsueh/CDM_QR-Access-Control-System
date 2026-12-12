@@ -22,6 +22,7 @@ import MusicTemporaryQRcode from '@/views/MusicTemporaryQRcode.vue';
 import MusicAccountMgmt from '@/views/MusicAccountMgmt.vue';
 import CourseScheduling from '@/views/CourseScheduling.vue';
 import MusicCloseAccountMgmt from "@/views/MusicCloseAccountMgmt.vue";
+import MusicContract from "@/views/MusicContract.vue";
 
 const routes: Array<RouteRecordRaw> = [
   {
@@ -123,6 +124,11 @@ const routes: Array<RouteRecordRaw> = [
         path: "closeAccountMgmt",
         name: "closeAccountMgmt",
         component: MusicCloseAccountMgmt,
+      },
+      {
+        path: "contract",
+        name: "contract",
+        component: MusicContract,
       }
     ],
   },

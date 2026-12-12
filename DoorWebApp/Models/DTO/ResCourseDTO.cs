@@ -16,6 +16,14 @@
         public decimal? hours { get; set; }
         public decimal? splitRatio { get; set; }
         public int? openCourseAmount { get; set; }
+        /// <summary>契約方案類型 0未設定 1五週次四堂 2六十天四堂 3單堂</summary>
+        public int? planType { get; set; }
+        /// <summary>每堂分鐘數</summary>
+        public int? minutesPerLesson { get; set; }
+        /// <summary>單堂價(退費計算用)</summary>
+        public int? singleLessonPrice { get; set; }
+        /// <summary>人數上限</summary>
+        public int? maxStudents { get; set; }
         public string? remark { get; set; }
     }
 }

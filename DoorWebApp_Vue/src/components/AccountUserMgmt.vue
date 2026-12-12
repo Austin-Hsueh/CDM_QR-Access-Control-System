@@ -28,6 +28,7 @@
       :inactive-text="t('Hide Account ID Field')" 
       style="--el-switch-on-color: #526E60; flex:1;"
       width="100"/>
+    <el-button @click="openContractProgress">契約進度</el-button>
     <el-button type="primary" @click="onCreateRoleClicked">{{ t("create") }}</el-button>
     <el-col :span="24">
       <!-- <el-table name="userInfoTable" style="width: 100%" height="400" :data="userInfo"> -->
@@ -61,6 +62,7 @@
               <el-icon><Delete /></el-icon>{{ t('delete') }}
             </el-button>
             <el-button type="primary" size="small" @click="onAddChild(row)" v-if="(row.roleId === 3)"><el-icon><EditPen /></el-icon>子帳號</el-button>
+            <el-button type="primary" size="small" @click="openContract(row.userId, row.displayName)" v-if="(row.roleId === 3)"><el-icon><Document /></el-icon>契約</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -112,6 +114,7 @@
       <el-form-item label="關係稱謂" prop="relationshipTitle"  >
         <el-input  style="width:90%" v-model="createFormData.relationshipTitle"/>
       </el-form-item>
+      <StudentContractFields :form="createFormData" />
       <el-form-item :label="t('password')" prop="password"  >
         <el-input  show-password style="width:90%" v-model="createFormData.password"/>
       </el-form-item>
@@ -178,6 +181,7 @@
       <el-form-item label="關係稱謂" prop="relationshipTitle" v-if="updateFormData.roleid === 3">
         <el-input  style="width:90%" v-model="updateFormData.relationshipTitle"/>
       </el-form-item>
+      <StudentContractFields v-if="updateFormData.roleid === 3" :form="updateFormData" />
     </el-form>
     <template #footer>
       <span class="dialog-footer">
@@ -211,6 +215,33 @@
   </el-dialog>
   <!-- /子帳號彈窗 -->
 
+  <!-- 契約彈窗 -->
+  <ContractAdminDialog v-model="isShowContractDialog" :user-id="contractTarget.userId" :display-name="contractTarget.displayName"
+                       @changed="loadOpenContracts" />
+
+  <!-- 契約進度：審閱中與待確認 -->
+  <el-dialog v-model="isShowContractProgress" title="契約進度（審閱中／待確認）" width="720px">
+    <el-table :data="openContracts" border size="small" empty-text="目前沒有進行中的契約">
+      <el-table-column label="學生" prop="studentName" />
+      <el-table-column label="狀態" width="110">
+        <template #default="{ row }">
+          <el-tag :type="row.summary.status === 2 ? 'primary' : 'warning'" size="small">{{ row.summary.statusName }}</el-tag>
+        </template>
+      </el-table-column>
+      <el-table-column label="審閱期滿">
+        <template #default="{ row }">{{ (row.summary.reviewEndTime ?? '').replace('T', ' ').slice(0, 16) }}</template>
+      </el-table-column>
+      <el-table-column label="簽署">
+        <template #default="{ row }">{{ row.summary.signerName ?? '' }}</template>
+      </el-table-column>
+      <el-table-column label="操作" width="90" align="center">
+        <template #default="{ row }">
+          <el-button size="small" @click="openContract(row.userId, row.studentName)">開啟</el-button>
+        </template>
+      </el-table-column>
+    </el-table>
+  </el-dialog>
+
 </template>
 
 <script setup lang="ts">
@@ -218,7 +249,7 @@
 import { ref, onMounted, onActivated, reactive, computed } from "vue";
 import { useI18n } from "vue-i18n";
 import API from '@/apis/TPSAPI';
-import { EditPen, Delete } from '@element-plus/icons-vue';
+import { EditPen, Delete, Document } from '@element-plus/icons-vue';
 import { M_IUsers, M_IUsersContent } from "@/models/M_IUser";
 import { M_ICreateRuleForm, M_IUpdateRuleForm, M_IDeleteRuleForm, M_IAddChildRuleForm } from '@/models/M_IRuleForm';
 import { ComponentSize, FormInstance, FormRules, ElNotification, NotificationParams, ElMessageBox  } from 'element-plus';
@@ -226,6 +257,36 @@ import SearchPaginationRequest from "@/models/M_ISearchPaginationRequest";
 import { useUserInfoStore } from "@/stores/UserInfoStore";
 import { M_IUsersOptions } from "@/models/M_IUsersOptions";
 import { s } from "@fullcalendar/core/internal-common";
+import StudentContractFields from "@/components/StudentContractFields.vue";
+import ContractAdminDialog from "@/components/ContractAdminDialog.vue";
+import { contractFieldRules } from "@/plugins/contractRules";
+
+// 契約
+const isShowContractDialog = ref(false);
+const isShowContractProgress = ref(false);
+const contractTarget = reactive({ userId: 0, displayName: "" });
+const openContracts = ref<any[]>([]);
+
+const openContract = (userId: number, displayName: string) => {
+  contractTarget.userId = userId;
+  contractTarget.displayName = displayName;
+  isShowContractProgress.value = false;
+  isShowContractDialog.value = true;
+};
+
+async function loadOpenContracts() {
+  try {
+    const res = await API.getOpenContracts();
+    if (res.data.result === 1) openContracts.value = res.data.content;
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+const openContractProgress = async () => {
+  await loadOpenContracts();
+  isShowContractProgress.value = true;
+};
 
 const isShowAddRoleDialog = ref(false);
 const isShowEditRoleDialog = ref(false);
@@ -300,6 +361,14 @@ const onEdit = (item: M_IUsers) => {
   updateFormData.contactPerson = item.contactPerson ?? '';
   updateFormData.contactPhone = item.contactPhone ?? '';
   updateFormData.relationshipTitle = item.relationshipTitle ?? '';
+  updateFormData.address = item.address ?? '';
+  updateFormData.birthday = item.birthday ?? '';
+  updateFormData.gender = item.gender ?? '';
+  updateFormData.guardianName = item.guardianName ?? '';
+  updateFormData.guardianRelationship = item.guardianRelationship ?? '';
+  updateFormData.guardianPhone = item.guardianPhone ?? '';
+  updateFormData.guardianAddress = item.guardianAddress ?? '';
+  updateFormData.guardianEmail = item.guardianEmail ?? '';
   isShowEditRoleDialog.value = true;
 }
 
@@ -491,11 +560,18 @@ const createFormData = reactive<M_ICreateRuleForm>({
   password: '',
   roleid: 3,
   type:1,
-  address:'', //UI不顯示，預設回寫空白
+  address:'',
   idcard:'', //UI不顯示，預設回寫空白
   contactPerson:'',
   contactPhone:'',
-  relationshipTitle:''
+  relationshipTitle:'',
+  birthday:'',
+  gender:'',
+  guardianName:'',
+  guardianRelationship:'',
+  guardianPhone:'',
+  guardianAddress:'',
+  guardianEmail:''
 })
 
 // 編輯使用者表單
@@ -509,11 +585,18 @@ const updateFormData = reactive<M_IUpdateRuleForm>({
   password: '',
   roleid: 0,
   type:0,
-  address:'', //UI不顯示，預設回寫空白
+  address:'',
   idcard:'', //UI不顯示，預設回寫空白
   contactPerson:'',
   contactPhone:'',
-  relationshipTitle:''
+  relationshipTitle:'',
+  birthday:'',
+  gender:'',
+  guardianName:'',
+  guardianRelationship:'',
+  guardianPhone:'',
+  guardianAddress:'',
+  guardianEmail:''
 })
 
 const deleteFormData = reactive<M_IDeleteRuleForm>({
@@ -542,14 +625,18 @@ const rules  = reactive<FormRules>({
   password: [{ required: true, message: () => t("validation_msg.password_is_required"), trigger: "blur" }],
   phone: [{ required: true, message: () => t("validation_msg.phone_is_required"), trigger: "blur" }],
   idcard: [{ required: true, message: () => t("validation_msg.idcard_is_required"), trigger: "blur" }],
-  address: [{ required: true, message: () => t("validation_msg.adress_is_required"), trigger: "blur" }],
+  // 新生：地址、生日必填；未成年時法定代理人必填（契約附件一需要）
+  ...contractFieldRules(() => createFormData),
 });
 
+// 編輯：舊生視為已同意契約，不強制補生日與地址；只在已填生日且未成年時要求法定代理人
+const { guardianName, guardianRelationship, guardianPhone, guardianEmail } = contractFieldRules(() => updateFormData);
 const editRules  = reactive<FormRules>({
   username: [{ required: true, message: () => t("validation_msg.username_is_required"), trigger: "blur" }],
   displayName: [{ required: true, message: () => t("validation_msg.displayname_is_required"), trigger: "blur" }],
   email: [{ required: true, message: () => t("validation_msg.email_is_required"), trigger: "blur" }],
   phone: [{ required: true, message: () => t("validation_msg.phone_is_required"), trigger: "blur" }],
+  guardianName, guardianRelationship, guardianPhone, guardianEmail,
 });
 
 

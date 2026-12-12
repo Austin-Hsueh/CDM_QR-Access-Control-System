@@ -2079,24 +2079,8 @@ namespace DoorWebApp.Controllers
                 log.LogInformation($"[{Request.Path}] Update success. (EffectRow:{EffectRow})");
 
 
-                string formMail = "doormusic2024@gmail.com";
-                string formPassword = "rgjdcnzxswcazpvt";
-
-                MailMessage message = new MailMessage();
-                message.From = new MailAddress(formMail);
-                message.Subject = "樂光音樂教室 重設密碼";
-                message.To.Add(new MailAddress(targetUserEntity.Email));
-                message.Body = $"<html><body> 已重設密碼為 {newSecret} </body></html>";
-                message.IsBodyHtml = true;
-
-                var smtpClient = new SmtpClient("smtp.gmail.com")
-                {
-                    Port = 587,
-                    Credentials = new NetworkCredential(formMail, formPassword),
-                    EnableSsl = true
-                };
-
-                smtpClient.Send(message);
+                MailSender.Send(targetUserEntity.Email, "樂光音樂教室 重設密碼",
+                    $"<html><body> 已重設密碼為 {newSecret} </body></html>");
                 log.LogInformation($"[{Request.Path}] 忘記密碼更新密碼+寄信成功 : User id={targetUserEntity.Id}");
 
                 res.result = APIResultCode.success;

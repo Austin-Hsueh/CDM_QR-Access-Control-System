@@ -50,7 +50,7 @@ namespace DoorWebDB.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("tblAccessEventLog");
+                    b.ToTable("tblAccessEventLog", (string)null);
                 });
 
             modelBuilder.Entity("DoorDB.TblAttendance", b =>
@@ -90,7 +90,7 @@ namespace DoorWebDB.Migrations
 
                     b.HasIndex("StudentPermissionId");
 
-                    b.ToTable("tblAttendance");
+                    b.ToTable("tblAttendance", (string)null);
                 });
 
             modelBuilder.Entity("DoorDB.TblAttendanceFee", b =>
@@ -137,7 +137,7 @@ namespace DoorWebDB.Migrations
                     b.HasIndex("AttendanceId")
                         .IsUnique();
 
-                    b.ToTable("tblAttendanceFee");
+                    b.ToTable("tblAttendanceFee", (string)null);
                 });
 
             modelBuilder.Entity("DoorDB.TblAuditLog", b =>
@@ -166,7 +166,7 @@ namespace DoorWebDB.Migrations
 
                     b.HasKey("Serial");
 
-                    b.ToTable("tblAuditLog");
+                    b.ToTable("tblAuditLog", (string)null);
                 });
 
             modelBuilder.Entity("DoorDB.TblClassroom", b =>
@@ -197,7 +197,7 @@ namespace DoorWebDB.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("tblClassroom");
+                    b.ToTable("tblClassroom", (string)null);
                 });
 
             modelBuilder.Entity("DoorDB.TblCloseAccount", b =>
@@ -237,7 +237,145 @@ namespace DoorWebDB.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("tblCloseAccount");
+                    b.ToTable("tblCloseAccount", (string)null);
+                });
+
+            modelBuilder.Entity("DoorDB.TblContract", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    b.Property<string>("Checks")
+                        .HasColumnType("longtext")
+                        .HasComment("簽署人勾選的確認項目（逗號分隔）");
+
+                    b.Property<string>("ConfirmedBy")
+                        .HasColumnType("longtext");
+
+                    b.Property<DateTime?>("ConfirmedTime")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<DateTime?>("CopySentTime")
+                        .HasColumnType("datetime(6)")
+                        .HasComment("成立後副本寄送時間");
+
+                    b.Property<DateTime>("CreatedTime")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("EarlyStartBy")
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("EarlyStartNote")
+                        .HasColumnType("longtext")
+                        .HasComment("學生主動要求提前開始的紀錄（第二條第六款）");
+
+                    b.Property<DateTime?>("EarlyStartTime")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<bool>("IsMinor")
+                        .HasColumnType("tinyint(1)")
+                        .HasComment("是否為未成年（送出審閱時依生日判斷）");
+
+                    b.Property<DateTime>("ModifiedTime")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("OtpAttempts")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("OtpExpireTime")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("OtpHash")
+                        .HasColumnType("longtext")
+                        .HasComment("驗證碼 SHA-256（不存明碼）");
+
+                    b.Property<DateTime?>("OtpSentTime")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int?>("OtpSignerRole")
+                        .HasColumnType("int")
+                        .HasComment("驗證碼對應的簽署身分");
+
+                    b.Property<string>("ProvidedBy")
+                        .IsRequired()
+                        .HasColumnType("longtext")
+                        .HasComment("送出審閱的管理者");
+
+                    b.Property<DateTime>("ProvidedTime")
+                        .HasColumnType("datetime(6)")
+                        .HasComment("完整文件提供時間（審閱起）");
+
+                    b.Property<DateTime>("ReviewEndTime")
+                        .HasColumnType("datetime(6)")
+                        .HasComment("審閱期滿時間");
+
+                    b.Property<string>("ReviewHash")
+                        .IsRequired()
+                        .HasColumnType("longtext")
+                        .HasComment("ReviewHtml 的 SHA-256");
+
+                    b.Property<string>("ReviewHtml")
+                        .IsRequired()
+                        .HasColumnType("longtext")
+                        .HasComment("送出審閱時固定的契約內容");
+
+                    b.Property<int?>("SignedByUserId")
+                        .HasColumnType("int")
+                        .HasComment("實際送出簽署的登入帳號");
+
+                    b.Property<string>("SignedHash")
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("SignedHtml")
+                        .HasColumnType("longtext")
+                        .HasComment("簽署完成時固定的契約內容（含完成紀錄）");
+
+                    b.Property<string>("SignedIp")
+                        .HasColumnType("longtext");
+
+                    b.Property<DateTime?>("SignedTime")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("SignedUserAgent")
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("SignerEmail")
+                        .HasColumnType("longtext")
+                        .HasComment("驗證碼寄送與副本寄送的 Email");
+
+                    b.Property<string>("SignerName")
+                        .HasColumnType("longtext");
+
+                    b.Property<int?>("SignerRole")
+                        .HasColumnType("int")
+                        .HasComment("簽署身分 1成年學生本人 2法定代理人");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int")
+                        .HasComment("狀態 1審閱中 2待樂光確認 3已成立 9已作廢");
+
+                    b.Property<int?>("StudentPermissionFeeId")
+                        .HasColumnType("int")
+                        .HasComment("附件一當期資料對應的繳費期別 tblStudentPermissionFee.Id");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int")
+                        .HasComment("學生 UserId");
+
+                    b.Property<string>("Version")
+                        .IsRequired()
+                        .HasColumnType("longtext")
+                        .HasComment("契約範本版本");
+
+                    b.Property<string>("VoidReason")
+                        .HasColumnType("longtext");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("tblContract", (string)null);
                 });
 
             modelBuilder.Entity("DoorDB.TblCourse", b =>
@@ -269,7 +407,7 @@ namespace DoorWebDB.Migrations
 
                     b.HasIndex("CourseTypeId");
 
-                    b.ToTable("tblCourse");
+                    b.ToTable("tblCourse", (string)null);
                 });
 
             modelBuilder.Entity("DoorDB.TblCourseFee", b =>
@@ -308,6 +446,14 @@ namespace DoorWebDB.Migrations
                         .HasColumnType("int")
                         .HasComment("預設教材費");
 
+                    b.Property<int?>("MaxStudents")
+                        .HasColumnType("int")
+                        .HasComment("人數上限");
+
+                    b.Property<int?>("MinutesPerLesson")
+                        .HasColumnType("int")
+                        .HasComment("每堂分鐘數");
+
                     b.Property<DateTime>("ModifiedTime")
                         .HasColumnType("datetime(6)")
                         .HasComment("修改時間");
@@ -316,9 +462,17 @@ namespace DoorWebDB.Migrations
                         .HasColumnType("int")
                         .HasComment("開放課程費用");
 
+                    b.Property<int>("PlanType")
+                        .HasColumnType("int")
+                        .HasComment("契約方案類型 0未設定 1五週次四堂 2六十天四堂 3單堂");
+
                     b.Property<string>("Remark")
                         .HasColumnType("longtext")
                         .HasComment("課程說明");
+
+                    b.Property<int?>("SingleLessonPrice")
+                        .HasColumnType("int")
+                        .HasComment("單堂價(退費計算用)");
 
                     b.Property<int>("SortOrder")
                         .HasColumnType("int")
@@ -333,7 +487,7 @@ namespace DoorWebDB.Migrations
                     b.HasIndex("CourseId")
                         .IsUnique();
 
-                    b.ToTable("tblCourseFee");
+                    b.ToTable("tblCourseFee", (string)null);
                 });
 
             modelBuilder.Entity("DoorDB.TblCourseType", b =>
@@ -360,7 +514,7 @@ namespace DoorWebDB.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("tblCourseType");
+                    b.ToTable("tblCourseType", (string)null);
                 });
 
             modelBuilder.Entity("DoorDB.TblPayment", b =>
@@ -411,7 +565,7 @@ namespace DoorWebDB.Migrations
                     b.HasIndex("StudentPermissionFeeId")
                         .IsUnique();
 
-                    b.ToTable("tblPayment");
+                    b.ToTable("tblPayment", (string)null);
                 });
 
             modelBuilder.Entity("DoorDB.TblPermission", b =>
@@ -461,7 +615,7 @@ namespace DoorWebDB.Migrations
                     b.HasIndex("UserId")
                         .IsUnique();
 
-                    b.ToTable("tblPermission");
+                    b.ToTable("tblPermission", (string)null);
 
                     b.HasData(
                         new
@@ -504,7 +658,7 @@ namespace DoorWebDB.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("tblPermissionGroup");
+                    b.ToTable("tblPermissionGroup", (string)null);
 
                     b.HasData(
                         new
@@ -554,7 +708,35 @@ namespace DoorWebDB.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("tblQRCodeStorage");
+                    b.ToTable("tblQRCodeStorage", (string)null);
+                });
+
+            modelBuilder.Entity("DoorDB.TblQRcodeStorageLog", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreateTime")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<DateTime>("ModifiedTime")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("QRCodeData")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("qrcodeTxt")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<int>("userTag")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("tblqrcodestoragelog", (string)null);
                 });
 
             modelBuilder.Entity("DoorDB.TblRefund", b =>
@@ -601,7 +783,7 @@ namespace DoorWebDB.Migrations
 
                     b.HasIndex("StudentPermissionFeeId");
 
-                    b.ToTable("tblRefund");
+                    b.ToTable("tblRefund", (string)null);
                 });
 
             modelBuilder.Entity("DoorDB.TblRole", b =>
@@ -638,55 +820,55 @@ namespace DoorWebDB.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("tblRole");
+                    b.ToTable("tblRole", (string)null);
 
                     b.HasData(
                         new
                         {
                             Id = 1,
                             CanDelete = false,
-                            CreatedTime = new DateTime(2025, 12, 23, 15, 12, 42, 346, DateTimeKind.Local).AddTicks(4584),
+                            CreatedTime = new DateTime(2026, 11, 11, 16, 36, 1, 922, DateTimeKind.Local).AddTicks(9660),
                             CreatorUserId = 1,
                             Description = "管理者",
                             IsDelete = false,
                             IsEnable = true,
-                            ModifiedTime = new DateTime(2025, 12, 23, 15, 12, 42, 346, DateTimeKind.Local).AddTicks(4585),
+                            ModifiedTime = new DateTime(2026, 11, 11, 16, 36, 1, 922, DateTimeKind.Local).AddTicks(9660),
                             Name = "Admin"
                         },
                         new
                         {
                             Id = 2,
                             CanDelete = false,
-                            CreatedTime = new DateTime(2025, 12, 23, 15, 12, 42, 346, DateTimeKind.Local).AddTicks(4587),
+                            CreatedTime = new DateTime(2026, 11, 11, 16, 36, 1, 922, DateTimeKind.Local).AddTicks(9663),
                             CreatorUserId = 1,
                             Description = "老師",
                             IsDelete = false,
                             IsEnable = true,
-                            ModifiedTime = new DateTime(2025, 12, 23, 15, 12, 42, 346, DateTimeKind.Local).AddTicks(4587),
+                            ModifiedTime = new DateTime(2026, 11, 11, 16, 36, 1, 922, DateTimeKind.Local).AddTicks(9663),
                             Name = "User"
                         },
                         new
                         {
                             Id = 3,
                             CanDelete = false,
-                            CreatedTime = new DateTime(2025, 12, 23, 15, 12, 42, 346, DateTimeKind.Local).AddTicks(4588),
+                            CreatedTime = new DateTime(2026, 11, 11, 16, 36, 1, 922, DateTimeKind.Local).AddTicks(9665),
                             CreatorUserId = 1,
                             Description = "學生",
                             IsDelete = false,
                             IsEnable = true,
-                            ModifiedTime = new DateTime(2025, 12, 23, 15, 12, 42, 346, DateTimeKind.Local).AddTicks(4589),
+                            ModifiedTime = new DateTime(2026, 11, 11, 16, 36, 1, 922, DateTimeKind.Local).AddTicks(9666),
                             Name = "User"
                         },
                         new
                         {
                             Id = 4,
                             CanDelete = false,
-                            CreatedTime = new DateTime(2025, 12, 23, 15, 12, 42, 346, DateTimeKind.Local).AddTicks(4590),
+                            CreatedTime = new DateTime(2026, 11, 11, 16, 36, 1, 922, DateTimeKind.Local).AddTicks(9668),
                             CreatorUserId = 1,
                             Description = "值班人員",
                             IsDelete = false,
                             IsEnable = true,
-                            ModifiedTime = new DateTime(2025, 12, 23, 15, 12, 42, 346, DateTimeKind.Local).AddTicks(4590),
+                            ModifiedTime = new DateTime(2026, 11, 11, 16, 36, 1, 922, DateTimeKind.Local).AddTicks(9668),
                             Name = "User"
                         });
                 });
@@ -758,7 +940,7 @@ namespace DoorWebDB.Migrations
 
                     b.HasIndex("StudentPermissionId");
 
-                    b.ToTable("tblSchedule");
+                    b.ToTable("tblSchedule", (string)null);
                 });
 
             modelBuilder.Entity("DoorDB.TblStudentPermission", b =>
@@ -827,7 +1009,7 @@ namespace DoorWebDB.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("tblStudentPermission");
+                    b.ToTable("tblStudentPermission", (string)null);
                 });
 
             modelBuilder.Entity("DoorDB.TblStudentPermissionFee", b =>
@@ -889,7 +1071,7 @@ namespace DoorWebDB.Migrations
 
                     b.HasIndex("StudentPermissionId");
 
-                    b.ToTable("tblStudentPermissionFee");
+                    b.ToTable("tblStudentPermissionFee", (string)null);
                 });
 
             modelBuilder.Entity("DoorDB.TblTeacherSettlement", b =>
@@ -920,7 +1102,7 @@ namespace DoorWebDB.Migrations
                     b.HasIndex("TeacherId")
                         .IsUnique();
 
-                    b.ToTable("tblTeacherSettlement");
+                    b.ToTable("tblTeacherSettlement", (string)null);
                 });
 
             modelBuilder.Entity("DoorDB.TblUser", b =>
@@ -936,6 +1118,10 @@ namespace DoorWebDB.Migrations
                     b.Property<string>("Address")
                         .IsRequired()
                         .HasColumnType("longtext");
+
+                    b.Property<string>("Birthday")
+                        .HasColumnType("longtext")
+                        .HasComment("出生年月日 yyyy-MM-dd");
 
                     b.Property<string>("ContactPerson")
                         .IsRequired()
@@ -955,6 +1141,36 @@ namespace DoorWebDB.Migrations
                     b.Property<string>("Email")
                         .IsRequired()
                         .HasColumnType("longtext");
+
+                    b.Property<string>("Gender")
+                        .IsRequired()
+                        .HasColumnType("longtext")
+                        .HasComment("性別(選填)");
+
+                    b.Property<string>("GuardianAddress")
+                        .IsRequired()
+                        .HasColumnType("longtext")
+                        .HasComment("法定代理人地址");
+
+                    b.Property<string>("GuardianEmail")
+                        .IsRequired()
+                        .HasColumnType("longtext")
+                        .HasComment("法定代理人Email");
+
+                    b.Property<string>("GuardianName")
+                        .IsRequired()
+                        .HasColumnType("longtext")
+                        .HasComment("法定代理人姓名");
+
+                    b.Property<string>("GuardianPhone")
+                        .IsRequired()
+                        .HasColumnType("longtext")
+                        .HasComment("法定代理人電話");
+
+                    b.Property<string>("GuardianRelationship")
+                        .IsRequired()
+                        .HasColumnType("longtext")
+                        .HasComment("法定代理人與學生關係");
 
                     b.Property<string>("IDcard")
                         .IsRequired()
@@ -1005,7 +1221,7 @@ namespace DoorWebDB.Migrations
 
                     b.HasIndex("ParentId");
 
-                    b.ToTable("tblUser");
+                    b.ToTable("tblUser", (string)null);
 
                     b.HasData(
                         new
@@ -1015,14 +1231,20 @@ namespace DoorWebDB.Migrations
                             Address = "",
                             ContactPerson = "",
                             ContactPhone = "",
-                            CreateTime = new DateTime(2025, 12, 23, 15, 12, 42, 346, DateTimeKind.Local).AddTicks(4566),
+                            CreateTime = new DateTime(2026, 11, 11, 16, 36, 1, 922, DateTimeKind.Local).AddTicks(9640),
                             DisplayName = "Administrator",
                             Email = "",
+                            Gender = "",
+                            GuardianAddress = "",
+                            GuardianEmail = "",
+                            GuardianName = "",
+                            GuardianPhone = "",
+                            GuardianRelationship = "",
                             IDcard = "",
                             IsDelete = false,
                             IsEnable = true,
                             LastLoginIP = "",
-                            ModifiedTime = new DateTime(2025, 12, 23, 15, 12, 42, 346, DateTimeKind.Local).AddTicks(4578),
+                            ModifiedTime = new DateTime(2026, 11, 11, 16, 36, 1, 922, DateTimeKind.Local).AddTicks(9653),
                             Phone = "0",
                             RelationshipTitle = "",
                             Secret = "1qaz2wsx",
@@ -1037,14 +1259,20 @@ namespace DoorWebDB.Migrations
                             Address = "",
                             ContactPerson = "",
                             ContactPhone = "",
-                            CreateTime = new DateTime(2025, 12, 23, 15, 12, 42, 346, DateTimeKind.Local).AddTicks(4580),
+                            CreateTime = new DateTime(2026, 11, 11, 16, 36, 1, 922, DateTimeKind.Local).AddTicks(9656),
                             DisplayName = "臨時大門",
                             Email = "",
+                            Gender = "",
+                            GuardianAddress = "",
+                            GuardianEmail = "",
+                            GuardianName = "",
+                            GuardianPhone = "",
+                            GuardianRelationship = "",
                             IDcard = "",
                             IsDelete = false,
                             IsEnable = true,
                             LastLoginIP = "",
-                            ModifiedTime = new DateTime(2025, 12, 23, 15, 12, 42, 346, DateTimeKind.Local).AddTicks(4580),
+                            ModifiedTime = new DateTime(2026, 11, 11, 16, 36, 1, 922, DateTimeKind.Local).AddTicks(9657),
                             Phone = "0",
                             RelationshipTitle = "",
                             Secret = "1qaz2wsx",
@@ -1066,7 +1294,7 @@ namespace DoorWebDB.Migrations
 
                     b.HasIndex("StudentPermissionsId");
 
-                    b.ToTable("TblPermissionGroupTblStudentPermission");
+                    b.ToTable("TblPermissionGroupTblStudentPermission", (string)null);
                 });
 
             modelBuilder.Entity("TblPermissionTblPermissionGroup", b =>
@@ -1081,7 +1309,7 @@ namespace DoorWebDB.Migrations
 
                     b.HasIndex("PermissionsId");
 
-                    b.ToTable("TblPermissionTblPermissionGroup");
+                    b.ToTable("TblPermissionTblPermissionGroup", (string)null);
 
                     b.HasData(
                         new
@@ -1123,7 +1351,7 @@ namespace DoorWebDB.Migrations
 
                     b.HasIndex("UsersId");
 
-                    b.ToTable("TblQRCodeStorageTblUser");
+                    b.ToTable("TblQRCodeStorageTblUser", (string)null);
                 });
 
             modelBuilder.Entity("TblRoleTblUser", b =>
@@ -1138,7 +1366,7 @@ namespace DoorWebDB.Migrations
 
                     b.HasIndex("UsersId");
 
-                    b.ToTable("TblRoleTblUser");
+                    b.ToTable("TblRoleTblUser", (string)null);
 
                     b.HasData(
                         new
@@ -1181,6 +1409,17 @@ namespace DoorWebDB.Migrations
                         .IsRequired();
 
                     b.Navigation("Attendance");
+                });
+
+            modelBuilder.Entity("DoorDB.TblContract", b =>
+                {
+                    b.HasOne("DoorDB.TblUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("DoorDB.TblCourse", b =>
