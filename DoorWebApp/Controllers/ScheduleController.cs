@@ -1534,46 +1534,54 @@ namespace DoorWebApp.Controllers
                         .Where(x => x.Days == string.Join(",", daysOfWeek))
                         .FirstOrDefaultAsync();
 
+                    // 課表要綁定的門禁權限：已存在相同時段就沿用，否則新建
+                    // 注意：沿用既有權限時也必須把課表改綁過去，否則課表會留在舊時段的權限上，
+                    // 排程派發依權限時段開門，會造成「課表時間有課卻沒派發、舊時段反而開門」
+                    TblStudentPermission targetPermission;
+                    bool isNewPermission;
+
                     if (existingPermission != null)
                     {
-                        log.LogInformation($"StudentPermission already exists for UserId:{originalPermission.UserId}, skipping creation");
-                        continue;
+                        targetPermission = existingPermission;
+                        isNewPermission = false;
+                        log.LogInformation($"StudentPermission already exists for UserId:{originalPermission.UserId}, reuse PermissionId:{existingPermission.Id}");
                     }
-
-                    // 建立新的 StudentPermission
-                    var newPermission = new TblStudentPermission
+                    else
                     {
-                        UserId = originalPermission.UserId,
-                        CourseId = originalPermission.CourseId,
-                        TeacherId = originalPermission.TeacherId,
-                        Type = originalPermission.Type,
-                        DateFrom = minDate.ToString("yyyy/MM/dd"),
-                        DateTo = maxDate.ToString("yyyy/MM/dd"),
-                        TimeFrom = minStartTime.ToString(@"hh\:mm"),
-                        TimeTo = maxEndTime.ToString(@"hh\:mm"),
-                        Days = string.Join(",", daysOfWeek),
-                        PermissionLevel = originalPermission.PermissionLevel,
-                        RecordId = originalPermission.Id,
-                        IsEnable = true,
-                        IsDelete = false,
-                    };
+                        // 建立新的 StudentPermission
+                        var newPermission = new TblStudentPermission
+                        {
+                            UserId = originalPermission.UserId,
+                            CourseId = originalPermission.CourseId,
+                            TeacherId = originalPermission.TeacherId,
+                            Type = originalPermission.Type,
+                            DateFrom = minDate.ToString("yyyy/MM/dd"),
+                            DateTo = maxDate.ToString("yyyy/MM/dd"),
+                            TimeFrom = minStartTime.ToString(@"hh\:mm"),
+                            TimeTo = maxEndTime.ToString(@"hh\:mm"),
+                            Days = string.Join(",", daysOfWeek),
+                            PermissionLevel = originalPermission.PermissionLevel,
+                            RecordId = originalPermission.Id,
+                            IsEnable = true,
+                            IsDelete = false,
+                        };
 
-                    // 複製權限群組
-                    var permissionGroupIds = originalPermission.PermissionGroups.Select(pg => pg.Id).ToList();
-                    var permissionGroups = await ctx.TblPermissionGroup
-                        .Where(x => permissionGroupIds.Contains(x.Id))
-                        .ToListAsync();
+                        // 複製權限群組
+                        var permissionGroupIds = originalPermission.PermissionGroups.Select(pg => pg.Id).ToList();
+                        var permissionGroups = await ctx.TblPermissionGroup
+                            .Where(x => permissionGroupIds.Contains(x.Id))
+                            .ToListAsync();
 
-                    newPermission.PermissionGroups = permissionGroups;
+                        newPermission.PermissionGroups = permissionGroups;
 
-                    // 取得使用者並新增權限
-                    var user = await ctx.TblUsers
-                        .Include(x => x.StudentPermissions)
-                        .Where(x => x.Id == originalPermission.UserId)
-                        .FirstOrDefaultAsync();
+                        // 取得使用者並新增權限
+                        var user = await ctx.TblUsers
+                            .Include(x => x.StudentPermissions)
+                            .Where(x => x.Id == originalPermission.UserId)
+                            .FirstOrDefaultAsync();
 
-                    if (user != null)
-                    {
+                        if (user == null) continue;
+
                         user.StudentPermissions.Add(newPermission);
                         await ctx.SaveChangesAsync();
 
@@ -1582,46 +1590,48 @@ namespace DoorWebApp.Controllers
                             $"TimeRange:{newPermission.TimeFrom}-{newPermission.TimeTo}, " +
                             $"Days:{newPermission.Days}");
 
-                        // 更新課表的 StudentPermissionId
-                        foreach (var schedule in scheduleList)
-                        {
-                            schedule.StudentPermissionId = newPermission.Id;
-                        }
-                        await ctx.SaveChangesAsync();
-
-                        // 如果有老師且為上課類型，也為老師建立權限
-                        if (originalPermission.TeacherId > 0 && originalPermission.Type == 1)
-                        {
-                            // 找出對應的老師權限：按時間+類型+TeacherId=0+PermissionLevel=1
-                            var teacherPermission = await ctx.TblStudentPermission
-                                .Where(x => x.UserId == originalPermission.TeacherId)
-                                .Where(x => x.IsDelete == false)
-                                .Where(x => x.Type == originalPermission.Type)
-                                .Where(x => x.DateFrom == originalPermission.DateFrom)
-                                .Where(x => x.DateTo == originalPermission.DateTo)
-                                .Where(x => x.TimeFrom == originalPermission.TimeFrom)
-                                .Where(x => x.TimeTo == originalPermission.TimeTo)
-                                .Where(x => x.Days == originalPermission.Days)
-                                .Where(x => x.TeacherId == 0)
-                                .Where(x => x.PermissionLevel == 1)
-                                .FirstOrDefaultAsync();
-
-                            if (teacherPermission != null)
-                            {
-                                // 篩選出這個老師權限對應的課表：按 ClassroomId、ScheduleDate、StartTime、EndTime、CourseMode、Status
-                                var teacherSchedulesForThisTeacher = teacherSchedulesToUpdate
-                                    .Where(ts => 
-                                        ts.StudentPermissionId == teacherPermission.Id)
-                                    .ToList();
-
-                                await CreateTeacherPermissionFromStudentPermission(newPermission, teacherSchedulesForThisTeacher, operatorUsername);
-                            }
-                        }
-
-                        auditLog.WriteAuditLog(AuditActType.Create,
-                            $"Created StudentPermission from schedule update. UserId:{originalPermission.UserId}, " +
-                            $"PermissionId:{newPermission.Id}", operatorUsername);
+                        targetPermission = newPermission;
+                        isNewPermission = true;
                     }
+
+                    // 更新課表的 StudentPermissionId（新建或沿用都要改綁）
+                    foreach (var schedule in scheduleList)
+                    {
+                        schedule.StudentPermissionId = targetPermission.Id;
+                    }
+                    await ctx.SaveChangesAsync();
+
+                    // 如果有老師且為上課類型，老師課表也改綁到對應時段的老師權限（沒有就建立）
+                    if (originalPermission.TeacherId > 0 && originalPermission.Type == 1)
+                    {
+                        // 找出對應的老師權限：按時間+類型+TeacherId=0+PermissionLevel=1
+                        var teacherPermission = await ctx.TblStudentPermission
+                            .Where(x => x.UserId == originalPermission.TeacherId)
+                            .Where(x => x.IsDelete == false)
+                            .Where(x => x.Type == originalPermission.Type)
+                            .Where(x => x.DateFrom == originalPermission.DateFrom)
+                            .Where(x => x.DateTo == originalPermission.DateTo)
+                            .Where(x => x.TimeFrom == originalPermission.TimeFrom)
+                            .Where(x => x.TimeTo == originalPermission.TimeTo)
+                            .Where(x => x.Days == originalPermission.Days)
+                            .Where(x => x.TeacherId == 0)
+                            .Where(x => x.PermissionLevel == 1)
+                            .FirstOrDefaultAsync();
+
+                        if (teacherPermission != null)
+                        {
+                            // 篩選出這個老師權限對應的課表
+                            var teacherSchedulesForThisTeacher = teacherSchedulesToUpdate
+                                .Where(ts => ts.StudentPermissionId == teacherPermission.Id)
+                                .ToList();
+
+                            await CreateTeacherPermissionFromStudentPermission(targetPermission, teacherSchedulesForThisTeacher, operatorUsername);
+                        }
+                    }
+
+                    auditLog.WriteAuditLog(isNewPermission ? AuditActType.Create : AuditActType.Modify,
+                        $"{(isNewPermission ? "Created" : "Rebound to existing")} StudentPermission from schedule update. UserId:{originalPermission.UserId}, " +
+                        $"PermissionId:{targetPermission.Id}", operatorUsername);
                 }
             }
             catch (Exception ex)
@@ -1665,7 +1675,19 @@ namespace DoorWebApp.Controllers
 
                 if (existingPermission != null)
                 {
-                    log.LogInformation($"Teacher permission already exists for TeacherId:{studentPermission.TeacherId}");
+                    // 已有相同時段的老師權限：沿用，但老師課表仍要改綁過去
+                    log.LogInformation($"Teacher permission already exists for TeacherId:{studentPermission.TeacherId}, reuse PermissionId:{existingPermission.Id}");
+
+                    if (teacherSchedulesToUpdate.Any())
+                    {
+                        foreach (var teacherSchedule in teacherSchedulesToUpdate)
+                        {
+                            teacherSchedule.StudentPermissionId = existingPermission.Id;
+                        }
+
+                        await ctx.SaveChangesAsync();
+                        log.LogInformation($"Rebinded {teacherSchedulesToUpdate.Count} teacher schedules to existing permission. TeacherId:{studentPermission.TeacherId}, PermissionId:{existingPermission.Id}");
+                    }
                     return;
                 }
 
