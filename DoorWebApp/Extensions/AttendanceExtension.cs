@@ -116,7 +116,7 @@ namespace DoorWebApp.Extensions
         /// </summary>
         /// <param name="studentPermission">學生權限</param>
         /// <param name="ctx">資料庫上下文</param>
-        /// <returns>還沒塞滿的費用記錄，若無則回傳 null</returns>
+        /// <returns>還沒塞滿的費用記錄；所有期別都已用完時回傳 null，不會自動新增期別</returns>
         public static async Task<TblStudentPermissionFee?> GetFirstAvailableStudentPermissionFeeAsync(
             this TblStudentPermission studentPermission,
             DoorDbContext ctx)
@@ -196,38 +196,9 @@ namespace DoorWebApp.Extensions
                 }
             }
 
-            // 6. 所有費用都已滿，建立新的 StudentPermissionFee
-            // 讀取課程費用資訊
-            var courseFee = await ctx.TblCourseFee
-                .Where(cf => cf.CourseId == studentPermission.CourseId)
-                .FirstOrDefaultAsync();
-
-            if (courseFee == null)
-                return null;
-
-            // 計算新費用的金額
-            int tuitionFee = courseFee.Amount;
-            int materialFee = courseFee.MaterialFee;
-            int totalAmount = tuitionFee + materialFee;
-
-            // 建立新的 StudentPermissionFee
-            var newFee = new TblStudentPermissionFee
-            {
-                StudentPermissionId = studentPermission.Id,
-                TotalAmount = totalAmount,
-                Hours = courseFee.Hours,  // 設置課程時數
-                TeacherSplitRatio = null, // 會在建立時決定
-                CourseSplitRatio = courseFee.SplitRatio,
-                PaymentDate = null, // 根據需求設為 null
-                CreatedTime = DateTime.Now,
-                ModifiedTime = DateTime.Now,
-                IsDelete = false
-            };
-
-            ctx.TblStudentPermissionFee.Add(newFee);
-            await ctx.SaveChangesAsync();
-
-            return newFee;
+            // 6. 所有費用都已滿：不自動新增繳費期別（下一期由行政人員確認續課後再建立），
+            //    呼叫端改以課程費用設定計算本次出席的拆帳
+            return null;
         }
     }
 

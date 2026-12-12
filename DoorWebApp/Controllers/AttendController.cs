@@ -264,7 +264,8 @@ namespace DoorWebApp.Controllers
                     int tuitionFee = courseFee?.Amount ?? 0;
                     int materialFee = courseFee?.MaterialFee ?? 0;
                     int totalAmount = stf?.Payment?.Pay ?? stf?.TotalAmount ?? tuitionFee + materialFee;
-                    decimal totalHours = (stf?.Hours != 0 ? stf?.Hours ?? 4 : 4);
+                    // 沒有可用的繳費期別時（不再自動新增期別），改用課程費用設定的每期堂數
+                    decimal totalHours = stf?.Hours > 0 ? stf!.Hours : (courseFee?.Hours > 0 ? courseFee!.Hours : 4);
 
                     decimal sourceHoursTotalAmount = totalAmount / totalHours;
                     int teacherShare = (int)Math.Round(totalAmount * maxSplitRatio, MidpointRounding.AwayFromZero);
