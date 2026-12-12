@@ -309,6 +309,17 @@ namespace DoorWebApp.Controllers
                 //1-1. 假刪除門禁設定
                 if (PermissionDTO.isDelete)
                 {
+                    // 已綁定繳費的課程設定不允許刪除，避免繳費與課程脫鉤
+                    int feeCount = ctx.TblStudentPermissionFee
+                        .Count(x => x.StudentPermissionId == AssignPermissionEntity.Id && x.IsDelete == false);
+                    if (feeCount > 0)
+                    {
+                        log.LogWarning($"[{Request.Path}] StudentPermission (Id:{AssignPermissionEntity.Id}) has {feeCount} fee period(s), delete rejected");
+                        res.result = APIResultCode.item_is_being_used;
+                        res.msg = $"此課程設定已綁定 {feeCount} 期繳費，無法刪除；請先處理繳費紀錄";
+                        return Ok(res);
+                    }
+
                     AssignPermissionEntity.IsDelete = true;
                     // 存檔
                     log.LogInformation($"[{Request.Path}] Save changes");

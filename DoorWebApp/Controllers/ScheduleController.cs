@@ -682,6 +682,27 @@ namespace DoorWebApp.Controllers
                         return Ok(res);
                     }
 
+                    // 刪除後這筆課程設定已無任何課表時，課程設定會被標記刪除；
+                    // 若底下已有繳費，繳費會與課程脫鉤（學生簽到表看不到該期繳費），因此不允許刪除
+                    var deletingScheduleIds = schedulesToUpdate.Select(x => x.Id).ToList();
+                    bool permissionWillBeEmpty = !await ctx.TblSchedule
+                        .Where(x => x.StudentPermissionId == scheduleEntity.StudentPermissionId && x.IsDelete == false)
+                        .Where(x => !deletingScheduleIds.Contains(x.Id))
+                        .AnyAsync();
+                    if (permissionWillBeEmpty)
+                    {
+                        int feeCount = await ctx.TblStudentPermissionFee
+                            .CountAsync(x => x.StudentPermissionId == scheduleEntity.StudentPermissionId && x.IsDelete == false);
+                        if (feeCount > 0)
+                        {
+                            log.LogWarning($"[{Request.Path}] Cannot delete schedule. StudentPermission (Id:{scheduleEntity.StudentPermissionId}) has {feeCount} fee period(s). Mode:{scheduleDTO.UpdateMode}");
+
+                            res.result = APIResultCode.item_is_being_used;
+                            res.msg = $"無法刪除{modeText}：這是此課程最後的課表，且已綁定 {feeCount} 期繳費，刪除後繳費會與課程脫鉤。調課請改用「修改時間／日期」；確定要取消這門課，請先處理繳費紀錄。";
+                            return Ok(res);
+                        }
+                    }
+
                     foreach (var schedule in schedulesToUpdate)
                     {
                         schedule.IsDelete = true;
