@@ -746,6 +746,73 @@ class APIService {
     return this.axiosInstance.get(`pdf/v1/CompanyProfitSummary`, { params, responseType: 'blob' });
   }
   //#endregion
+
+  //#region 補習服務契約
+  /** [管理者] 學生的繳費期別與契約清單 */
+  getStudentContracts(userId: number) {
+    return this.axiosInstance.get<IAPIResponse<any>>(`v1/Contract/Student/${userId}`);
+  }
+
+  /** [管理者] 預覽契約（不寫入），回傳缺少的必要資料 */
+  previewContract(cmd: { userId: number; studentPermissionFeeId: number; firstLessonDate?: string; slotMode?: number }) {
+    return this.axiosInstance.post<IAPIResponse<any>>(`v1/Contract/Preview`, cmd);
+  }
+
+  /** [管理者] 送出審閱（slotMode：1=固定時段、2=彈性約課，未填依課程方案） */
+  sendContract(cmd: { userId: number; studentPermissionFeeId: number; firstLessonDate?: string; slotMode?: number }) {
+    return this.axiosInstance.post<IAPIResponse<any>>(`v1/Contract/Send`, cmd);
+  }
+
+  /** [管理者] 記錄學生主動要求提前開始（記錄後可提前簽署） */
+  recordContractEarlyStart(contractId: number, note: string) {
+    return this.axiosInstance.post<IAPIResponse<any>>(`v1/Contract/${contractId}/EarlyStart`, { note });
+  }
+
+  /** [管理者] 確認成立並寄送副本 */
+  confirmContract(contractId: number) {
+    return this.axiosInstance.post<IAPIResponse<any>>(`v1/Contract/${contractId}/Confirm`, {});
+  }
+
+  /** [管理者] 作廢尚未成立的契約 */
+  voidContract(contractId: number, note: string) {
+    return this.axiosInstance.post<IAPIResponse<any>>(`v1/Contract/${contractId}/Void`, { note });
+  }
+
+  /** [管理者] 審閱中與待確認的契約 */
+  getOpenContracts() {
+    return this.axiosInstance.get<IAPIResponse<any>>(`v1/Contracts/Open`);
+  }
+
+  /** [管理者] 下載契約文件 */
+  downloadContractAdmin(contractId: number) {
+    return this.axiosInstance.get(`v1/Contract/${contractId}/Document`, { responseType: 'blob' });
+  }
+
+  /** [學生] 我的契約清單（含母帳號底下的孩子） */
+  getMyContracts() {
+    return this.axiosInstance.get<IAPIResponse<any>>(`v1/MyContracts`);
+  }
+
+  /** [學生] 契約內容與簽署資訊 */
+  getMyContract(contractId: number) {
+    return this.axiosInstance.get<IAPIResponse<any>>(`v1/MyContract/${contractId}`);
+  }
+
+  /** [學生] 寄送簽署驗證碼 */
+  sendContractCode(contractId: number, signerRole: number) {
+    return this.axiosInstance.post<IAPIResponse<any>>(`v1/MyContract/${contractId}/SendCode`, { signerRole });
+  }
+
+  /** [學生] 簽署並送出 */
+  signContract(contractId: number, cmd: { signerRole: number; signerName: string; code: string; checks: string[] }) {
+    return this.axiosInstance.post<IAPIResponse<any>>(`v1/MyContract/${contractId}/Sign`, cmd);
+  }
+
+  /** [學生] 下載契約文件 */
+  downloadMyContract(contractId: number) {
+    return this.axiosInstance.get(`v1/MyContract/${contractId}/Document`, { responseType: 'blob' });
+  }
+  //#endregion
   }
 
 const API = new APIService();

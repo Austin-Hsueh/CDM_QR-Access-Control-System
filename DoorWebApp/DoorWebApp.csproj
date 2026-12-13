@@ -29,6 +29,11 @@
     <Compile Remove="UserPermissionCacheKey.cs" />
   </ItemGroup>
 
+  <!-- 補習服務契約範本：內嵌於組件，隨程式發佈 -->
+  <ItemGroup>
+    <EmbeddedResource Include="Contracts\*.html" />
+  </ItemGroup>
+
   <ItemGroup>
     <PackageReference Include="CsvHelper" Version="29.0.0" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="6.0.5" />

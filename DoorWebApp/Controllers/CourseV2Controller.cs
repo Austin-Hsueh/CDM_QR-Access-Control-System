@@ -56,7 +56,11 @@ namespace DoorWebApp.Controllers
                         hours = course.CourseFee != null ? course.CourseFee.Hours : null,
                         splitRatio = course.CourseFee != null ? course.CourseFee.SplitRatio : null,
                         openCourseAmount = course.CourseFee != null ? course.CourseFee.OpenCourseAmount : null,
-                        remark = course.CourseFee != null ? course.CourseFee.Remark : null
+                        remark = course.CourseFee != null ? course.CourseFee.Remark : null,
+                        planType = course.CourseFee != null ? course.CourseFee.PlanType : null,
+                        minutesPerLesson = course.CourseFee != null ? course.CourseFee.MinutesPerLesson : null,
+                        singleLessonPrice = course.CourseFee != null ? course.CourseFee.SingleLessonPrice : null,
+                        maxStudents = course.CourseFee != null ? course.CourseFee.MaxStudents : null
                     })
                     .ToList();
 
@@ -121,7 +125,11 @@ namespace DoorWebApp.Controllers
                     hours = targetCourseEntity.CourseFee != null ? targetCourseEntity.CourseFee.Hours : null,
                     splitRatio = targetCourseEntity.CourseFee != null ? targetCourseEntity.CourseFee.SplitRatio : null,
                     openCourseAmount = targetCourseEntity.CourseFee != null ? targetCourseEntity.CourseFee.OpenCourseAmount : null,
-                    remark = targetCourseEntity.CourseFee != null ? targetCourseEntity.CourseFee.Remark : null
+                    remark = targetCourseEntity.CourseFee != null ? targetCourseEntity.CourseFee.Remark : null,
+                    planType = targetCourseEntity.CourseFee != null ? targetCourseEntity.CourseFee.PlanType : null,
+                    minutesPerLesson = targetCourseEntity.CourseFee != null ? targetCourseEntity.CourseFee.MinutesPerLesson : null,
+                    singleLessonPrice = targetCourseEntity.CourseFee != null ? targetCourseEntity.CourseFee.SingleLessonPrice : null,
+                    maxStudents = targetCourseEntity.CourseFee != null ? targetCourseEntity.CourseFee.MaxStudents : null
                 };
 
                 return Ok(res);
@@ -217,6 +225,10 @@ namespace DoorWebApp.Controllers
                         SplitRatio = CourseDTO.splitRatio ?? 0,
                         OpenCourseAmount = CourseDTO.openCourseAmount ?? 0,
                         Remark = CourseDTO.remark,
+                        PlanType = CourseDTO.planType ?? 0,
+                        MinutesPerLesson = CourseDTO.minutesPerLesson,
+                        SingleLessonPrice = CourseDTO.singleLessonPrice,
+                        MaxStudents = CourseDTO.maxStudents,
                         CreatedTime = DateTime.Now,
                         ModifiedTime = DateTime.Now
                     };
@@ -333,6 +345,10 @@ namespace DoorWebApp.Controllers
                     CourseDTO.hours.HasValue ||
                     CourseDTO.splitRatio.HasValue ||
                     CourseDTO.openCourseAmount.HasValue ||
+                    CourseDTO.planType.HasValue ||
+                    CourseDTO.minutesPerLesson.HasValue ||
+                    CourseDTO.singleLessonPrice.HasValue ||
+                    CourseDTO.maxStudents.HasValue ||
                     CourseDTO.sortOrder.HasValue ||
                     CourseDTO.category != null ||
                     !string.IsNullOrEmpty(CourseDTO.remark);
@@ -370,6 +386,10 @@ namespace DoorWebApp.Controllers
                         existingCourseFee.SplitRatio = CourseDTO.splitRatio ?? existingCourseFee.SplitRatio;
                         existingCourseFee.OpenCourseAmount = CourseDTO.openCourseAmount ?? existingCourseFee.OpenCourseAmount;
                         existingCourseFee.Remark = CourseDTO.remark ?? existingCourseFee.Remark;
+                        existingCourseFee.PlanType = CourseDTO.planType ?? existingCourseFee.PlanType;
+                        existingCourseFee.MinutesPerLesson = CourseDTO.minutesPerLesson ?? existingCourseFee.MinutesPerLesson;
+                        existingCourseFee.SingleLessonPrice = CourseDTO.singleLessonPrice ?? existingCourseFee.SingleLessonPrice;
+                        existingCourseFee.MaxStudents = CourseDTO.maxStudents ?? existingCourseFee.MaxStudents;
                         existingCourseFee.ModifiedTime = DateTime.Now;
 
                         await ctx.SaveChangesAsync();
@@ -406,6 +426,10 @@ namespace DoorWebApp.Controllers
                             SplitRatio = CourseDTO.splitRatio ?? 0,
                             OpenCourseAmount = CourseDTO.openCourseAmount ?? 0,
                             Remark = CourseDTO.remark,
+                            PlanType = CourseDTO.planType ?? 0,
+                            MinutesPerLesson = CourseDTO.minutesPerLesson,
+                            SingleLessonPrice = CourseDTO.singleLessonPrice,
+                            MaxStudents = CourseDTO.maxStudents,
                             CreatedTime = DateTime.Now,
                             ModifiedTime = DateTime.Now
                         };
@@ -517,6 +541,10 @@ namespace DoorWebApp.Controllers
                         SplitRatio = sourceCourse.CourseFee.SplitRatio,
                         OpenCourseAmount = sourceCourse.CourseFee.OpenCourseAmount,
                         Remark = sourceCourse.CourseFee.Remark,
+                        PlanType = sourceCourse.CourseFee.PlanType,
+                        MinutesPerLesson = sourceCourse.CourseFee.MinutesPerLesson,
+                        SingleLessonPrice = sourceCourse.CourseFee.SingleLessonPrice,
+                        MaxStudents = sourceCourse.CourseFee.MaxStudents,
                         CreatedTime = DateTime.Now,
                         ModifiedTime = DateTime.Now
                     };

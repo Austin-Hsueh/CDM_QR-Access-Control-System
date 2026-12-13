@@ -157,6 +157,9 @@ namespace DoorWebApp
             #region App middleware
             var app = builder.Build();
 
+            // 寄信設定（Mail:From、Mail:Password）
+            DoorWebApp.Extensions.MailSender.Configure(builder.Configuration);
+
             //Create DB
             using (var serviceScope = app.Services.GetService<IServiceScopeFactory>().CreateScope())
             {

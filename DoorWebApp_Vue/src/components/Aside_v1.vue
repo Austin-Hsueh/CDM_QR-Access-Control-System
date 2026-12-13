@@ -24,6 +24,10 @@
         <el-icon><Menu /></el-icon>
         <span>{{ t("QRcode") }}</span>
     </el-menu-item>
+    <el-menu-item index="/contract">
+        <el-icon><Document /></el-icon>
+        <span>契約文件</span>
+    </el-menu-item>
     <el-menu-item index="/temporaryqrcode" v-if="isShowMenu">
         <el-icon><Menu /></el-icon>
         <span>{{ t("Temporary QRcode") }}</span>

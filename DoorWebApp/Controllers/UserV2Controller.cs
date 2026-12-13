@@ -94,6 +94,13 @@ namespace DoorWebApp.Controllers
                         contactPerson = x.ContactPerson,
                         contactPhone = x.ContactPhone,
                         relationshipTitle = x.RelationshipTitle,
+                        birthday = x.Birthday,
+                        gender = x.Gender,
+                        guardianName = x.GuardianName,
+                        guardianRelationship = x.GuardianRelationship,
+                        guardianPhone = x.GuardianPhone,
+                        guardianAddress = x.GuardianAddress,
+                        guardianEmail = x.GuardianEmail,
                         accessTime = x.Permission.DateFrom.ToString() + " " + x.Permission.TimeFrom.ToString() + "~" + x.Permission.DateTo.ToString() + " " + x.Permission.TimeTo.ToString(),
                         accessDays = x.Permission.Days.Replace("1", "周一").Replace("2", "周二").Replace("3", "周三").Replace("4", "周四").Replace("5", "周五").Replace("6", "周六").Replace("7", "周日"),
                         datefrom = x.Permission.DateFrom.ToString(),
@@ -208,6 +215,13 @@ namespace DoorWebApp.Controllers
                         contactPerson = x.ContactPerson,
                         contactPhone = x.ContactPhone,
                         relationshipTitle = x.RelationshipTitle,
+                        birthday = x.Birthday,
+                        gender = x.Gender,
+                        guardianName = x.GuardianName,
+                        guardianRelationship = x.GuardianRelationship,
+                        guardianPhone = x.GuardianPhone,
+                        guardianAddress = x.GuardianAddress,
+                        guardianEmail = x.GuardianEmail,
                         accessTime = x.Permission.DateFrom.ToString() + " " + x.Permission.TimeFrom.ToString() + "~" + x.Permission.DateTo.ToString() + " " + x.Permission.TimeTo.ToString(),
                         accessDays = x.Permission.Days.Replace("1", "周一").Replace("2", "周二").Replace("3", "周三").Replace("4", "周四").Replace("5", "周五").Replace("6", "周六").Replace("7", "周日"),
                         datefrom = x.Permission.DateFrom.ToString(),
@@ -322,6 +336,13 @@ namespace DoorWebApp.Controllers
                         contactPerson = x.ContactPerson,
                         contactPhone = x.ContactPhone,
                         relationshipTitle = x.RelationshipTitle,
+                        birthday = x.Birthday,
+                        gender = x.Gender,
+                        guardianName = x.GuardianName,
+                        guardianRelationship = x.GuardianRelationship,
+                        guardianPhone = x.GuardianPhone,
+                        guardianAddress = x.GuardianAddress,
+                        guardianEmail = x.GuardianEmail,
                         accessTime = x.Permission.DateFrom.ToString() + " " + x.Permission.TimeFrom.ToString() + "~" + x.Permission.DateTo.ToString() + " " + x.Permission.TimeTo.ToString(),
                         accessDays = x.Permission.Days.Replace("1", "周一").Replace("2", "周二").Replace("3", "周三").Replace("4", "周四").Replace("5", "周五").Replace("6", "周六").Replace("7", "周日"),
                         datefrom = x.Permission.DateFrom.ToString(),
@@ -440,6 +461,13 @@ namespace DoorWebApp.Controllers
                         contactPerson = x.ContactPerson,
                         contactPhone = x.ContactPhone,
                         relationshipTitle = x.RelationshipTitle,
+                        birthday = x.Birthday,
+                        gender = x.Gender,
+                        guardianName = x.GuardianName,
+                        guardianRelationship = x.GuardianRelationship,
+                        guardianPhone = x.GuardianPhone,
+                        guardianAddress = x.GuardianAddress,
+                        guardianEmail = x.GuardianEmail,
                         parentId = x.ParentId,
                         splitRatio = ctx.TblTeacherSettlement
                             .Where(ts => ts.TeacherId == x.Id)
@@ -580,6 +608,13 @@ namespace DoorWebApp.Controllers
                 NewUser.ContactPerson = UserDTO.contactPerson;
                 NewUser.ContactPhone = UserDTO.contactPhone;
                 NewUser.RelationshipTitle = UserDTO.relationshipTitle;
+                NewUser.Birthday = string.IsNullOrWhiteSpace(UserDTO.birthday) ? null : UserDTO.birthday.Trim();
+                NewUser.Gender = UserDTO.gender ?? "";
+                NewUser.GuardianName = UserDTO.guardianName ?? "";
+                NewUser.GuardianRelationship = UserDTO.guardianRelationship ?? "";
+                NewUser.GuardianPhone = UserDTO.guardianPhone ?? "";
+                NewUser.GuardianAddress = UserDTO.guardianAddress ?? "";
+                NewUser.GuardianEmail = UserDTO.guardianEmail ?? "";
                 NewUser.AccountType = LoginAccountType.LOCAL;
                 NewUser.Type = UserDTO.type;
                 NewUser.IsDelete = false;
@@ -810,6 +845,14 @@ namespace DoorWebApp.Controllers
                 UserEntity.ContactPerson = UserDTO.contactPerson;
                 UserEntity.ContactPhone = UserDTO.contactPhone;
                 UserEntity.RelationshipTitle = UserDTO.relationshipTitle;
+                // 契約用欄位：未傳 (null) 時保留原值，避免其他只更新部分欄位的呼叫把資料清空
+                if (UserDTO.birthday != null) UserEntity.Birthday = string.IsNullOrWhiteSpace(UserDTO.birthday) ? null : UserDTO.birthday.Trim();
+                if (UserDTO.gender != null) UserEntity.Gender = UserDTO.gender;
+                if (UserDTO.guardianName != null) UserEntity.GuardianName = UserDTO.guardianName;
+                if (UserDTO.guardianRelationship != null) UserEntity.GuardianRelationship = UserDTO.guardianRelationship;
+                if (UserDTO.guardianPhone != null) UserEntity.GuardianPhone = UserDTO.guardianPhone;
+                if (UserDTO.guardianAddress != null) UserEntity.GuardianAddress = UserDTO.guardianAddress;
+                if (UserDTO.guardianEmail != null) UserEntity.GuardianEmail = UserDTO.guardianEmail;
 
                 if (!string.IsNullOrEmpty( UserDTO.password) )
                     UserEntity.Secret = UserDTO.password;

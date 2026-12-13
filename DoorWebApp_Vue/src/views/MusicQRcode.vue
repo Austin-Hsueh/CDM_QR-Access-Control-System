@@ -5,6 +5,14 @@
       <span class="fs-4 fw-bold content-title">{{ t("QRcode") }}</span>
     </div>
 
+    <!-- 有審閱中的契約時提醒（不影響 QR 開門） -->
+    <el-alert v-if="pendingContractCount > 0" type="warning" :closable="false" show-icon class="mb-3">
+      <template #title>
+        您有 {{ pendingContractCount }} 份補習服務契約待閱讀／簽署
+        <el-button link type="primary" @click="router.push('/contract')">前往契約文件</el-button>
+      </template>
+    </el-alert>
+
     <el-tabs type="border-card">
         <el-tab-pane :label="t('Access QR Code')">
         <el-card class="qr-card">
@@ -52,9 +60,18 @@
             <div v-for="row in sortedAttendanceSummary" :key="row.serialNo" class="attendance-card">
               <div class="card-top">
                 <span class="course">{{ row.courseName }}</span>
-                <el-tag size="small" type="info">第 {{ row.serialNo }} 期</el-tag>
+                <div class="card-top-right">
+                  <el-button link size="small" type="primary" @click="toggleCardDetail(row.serialNo)">
+                    {{ expandedSerialNos.has(row.serialNo) ? '收起' : '繳款／期限' }}
+                  </el-button>
+                  <el-tag size="small" type="info">第 {{ row.serialNo }} 期</el-tag>
+                </div>
               </div>
-              <div class="card-meta">實際繳款日：{{ row.payDate || '未繳費' }}</div>
+              <!-- 實際繳款日、課程期限預設收起，學生需要時再點開 -->
+              <div v-if="expandedSerialNos.has(row.serialNo)" class="card-meta">
+                <div>實際繳款日：{{ row.payDate || '未繳費' }}</div>
+                <div>課程期限：{{ row.courseDeadline || '未設定' }}</div>
+              </div>
 
               <!-- 學生 / 老師缺課並排於同一行 -->
               <div class="card-absence-row">
@@ -99,6 +116,11 @@
             <el-table-column prop="serialNo" label="序號" width="70" align="center" />
             <el-table-column prop="courseName" label="課程名稱" min-width="120" />
             <el-table-column prop="payDate" label="實際繳款日" min-width="110" />
+            <el-table-column label="課程期限" min-width="110">
+              <template #default="{ row }: { row: M_IStudentAttendanceSummary }">
+                {{ row.courseDeadline || '未設定' }}
+              </template>
+            </el-table-column>
 
             <el-table-column label="缺課日期(學生)" min-width="140">
               <template #default="{ row }: { row: M_IStudentAttendanceSummary }">
@@ -143,7 +165,7 @@
   </div>
 </template>
 <script setup lang="ts">
-import { onMounted, onUnmounted, ref, reactive, computed} from "vue";
+import { onMounted, onUnmounted, ref, reactive, computed, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
 import { useUserInfoStore } from "@/stores/UserInfoStore";
@@ -153,6 +175,23 @@ import type { M_IStudentAttendanceSummary, M_IMyCourse } from "@/models/M_IClose
 const { t, locale } = useI18n();
 const router = useRouter();
 const userInfoStore = useUserInfoStore();
+
+// 待簽契約：每次登入後第一次進 QR 頁時自動帶到契約頁，之後僅顯示提醒
+const CONTRACT_PROMPTED_KEY = 'contractPrompted';
+const pendingContractCount = ref(0);
+async function checkPendingContracts() {
+  try {
+    const res = await API.getMyContracts();
+    if (res.data.result !== 1) return;
+    pendingContractCount.value = (res.data.content as any[]).filter(c => c.summary.status === 1).length;
+    if (pendingContractCount.value > 0 && !sessionStorage.getItem(CONTRACT_PROMPTED_KEY)) {
+      sessionStorage.setItem(CONTRACT_PROMPTED_KEY, '1');
+      router.push('/contract');
+    }
+  } catch (error) {
+    console.error(error);
+  }
+}
 
 const qrcode = ref('');
 const imageSrc = ref('');
@@ -182,6 +221,16 @@ const isCourseLoading = ref(false);
 const attendanceSummary = ref<M_IStudentAttendanceSummary[]>([]);
 const maxHours = ref(0);
 const isAttendanceLoading = ref(false);
+
+// 手機卡片：已點開「繳款／期限」的期數 (以 serialNo 識別；換課程時清空)
+const expandedSerialNos = ref(new Set<number>());
+const toggleCardDetail = (serialNo: number) => {
+  const next = new Set(expandedSerialNos.value);
+  if (next.has(serialNo)) next.delete(serialNo);
+  else next.add(serialNo);
+  expandedSerialNos.value = next;
+};
+watch(selectedPermissionId, () => { expandedSerialNos.value = new Set(); });
 
 // 選到的是否為當下這堂課
 const isCurrentSchedule = computed(() =>
@@ -256,6 +305,7 @@ onMounted(() => {
   mql.addEventListener('change', onMqlChange);
 
   getMyCourses();
+  checkPendingContracts();
 
   // getUserSettingPermission()
   scheduleGetUserSettingPermission();
@@ -540,6 +590,12 @@ const dayOfWeek = computed(() => {
 .card-top .course {
   font-weight: 600;
   color: #303133;
+}
+
+.card-top-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .card-meta {

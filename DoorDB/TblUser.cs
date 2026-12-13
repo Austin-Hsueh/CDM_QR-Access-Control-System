@@ -76,6 +76,48 @@ namespace DoorDB
         /// </summary>
         public string RelationshipTitle { get; set; } = "";
 
+        /// <summary>
+        /// 出生年月日 (yyyy-MM-dd)，契約用於判斷是否未成年
+        /// </summary>
+        [Comment("出生年月日 yyyy-MM-dd")]
+        public string? Birthday { get; set; }
+
+        /// <summary>
+        /// 性別 (選填)
+        /// </summary>
+        [Comment("性別(選填)")]
+        public string Gender { get; set; } = "";
+
+        /// <summary>
+        /// 法定代理人姓名 (未成年學生簽約用，與緊急聯絡人分開記錄)
+        /// </summary>
+        [Comment("法定代理人姓名")]
+        public string GuardianName { get; set; } = "";
+
+        /// <summary>
+        /// 法定代理人與學生關係
+        /// </summary>
+        [Comment("法定代理人與學生關係")]
+        public string GuardianRelationship { get; set; } = "";
+
+        /// <summary>
+        /// 法定代理人電話
+        /// </summary>
+        [Comment("法定代理人電話")]
+        public string GuardianPhone { get; set; } = "";
+
+        /// <summary>
+        /// 法定代理人地址
+        /// </summary>
+        [Comment("法定代理人地址")]
+        public string GuardianAddress { get; set; } = "";
+
+        /// <summary>
+        /// 法定代理人 Email (簽約驗證碼寄送對象)
+        /// </summary>
+        [Comment("法定代理人Email")]
+        public string GuardianEmail { get; set; } = "";
+
 
         /// <summary>
         /// 使用語言

@@ -159,6 +159,8 @@ export default defineComponent({
           console.log(`token:${signinResponse.data.content}`);
 
           userInfoStore.setToken(signinResult.token, state.loginData.isKeepLogin);
+          // 每次登入後第一次進 QR 頁時，若有待簽契約會自動帶到契約頁 (MusicQRcode.vue)
+          sessionStorage.removeItem('contractPrompted');
           userInfoStore.userId = signinResult.userId;
           userInfoStore.username = signinResult.username;
           userInfoStore.displayName = signinResult.displayName;

@@ -84,6 +84,30 @@ namespace DoorDB
         public string? Remark { get; set; }
 
         /// <summary>
+        /// 契約方案類型：0 未設定、1 五週次四堂、2 六十天四堂、3 單堂
+        /// </summary>
+        [Comment("契約方案類型 0未設定 1五週次四堂 2六十天四堂 3單堂")]
+        public int PlanType { get; set; } = 0;
+
+        /// <summary>
+        /// 每堂分鐘數 (一般 50、幼兒 25)
+        /// </summary>
+        [Comment("每堂分鐘數")]
+        public int? MinutesPerLesson { get; set; }
+
+        /// <summary>
+        /// 單堂價 (契約第十三條個人因素退費計算用)
+        /// </summary>
+        [Comment("單堂價(退費計算用)")]
+        public int? SingleLessonPrice { get; set; }
+
+        /// <summary>
+        /// 人數上限 (個別課為 1)
+        /// </summary>
+        [Comment("人數上限")]
+        public int? MaxStudents { get; set; }
+
+        /// <summary>
         /// 建立時間
         /// </summary>
         [Required]

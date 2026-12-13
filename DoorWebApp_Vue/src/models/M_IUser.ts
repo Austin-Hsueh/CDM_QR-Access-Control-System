@@ -25,7 +25,14 @@ export interface M_IUsers {
   contactPhone: string| null,
   relationshipTitle: string| null,
   splitRatio?: number | null;
-
+  // 契約用欄位
+  birthday?: string | null;
+  gender?: string;
+  guardianName?: string;
+  guardianRelationship?: string;
+  guardianPhone?: string;
+  guardianAddress?: string;
+  guardianEmail?: string;
 }
 
 export interface M_IUsersContent {
