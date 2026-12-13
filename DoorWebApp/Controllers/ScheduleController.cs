@@ -1626,8 +1626,15 @@ namespace DoorWebApp.Controllers
                                 .ToList();
 
                             await CreateTeacherPermissionFromStudentPermission(targetPermission, teacherSchedulesForThisTeacher, operatorUsername);
+
+                            // 老師原時段權限若已沒有任何課表，一併軟刪除（團體課仍有其他學生的老師課表時會保留）
+                            await SoftDeleteEmptyTeacherPermissionAsync(teacherPermission, operatorUsername);
                         }
                     }
+
+                    // 原本的學生權限若課表都已移走、且沒有繳費與簽到，軟刪除，避免留下沒有課的空權限
+                    if (originalPermission.Id != targetPermission.Id)
+                        await SoftDeleteEmptyStudentPermissionAsync(originalPermission, operatorUsername);
 
                     auditLog.WriteAuditLog(isNewPermission ? AuditActType.Create : AuditActType.Modify,
                         $"{(isNewPermission ? "Created" : "Rebound to existing")} StudentPermission from schedule update. UserId:{originalPermission.UserId}, " +
@@ -1639,6 +1646,46 @@ namespace DoorWebApp.Controllers
                 log.LogError(ex, "Error creating StudentPermission from schedules");
                 throw;
             }
+        }
+
+        /// <summary>
+        /// 調課後原學生權限已沒有任何課表、繳費、簽到時軟刪除（IsDelete=1，其他欄位與 RecordId 保留）。
+        /// 有繳費或簽到的權限仍保留，以免繳費與簽到紀錄失去所屬權限。
+        /// </summary>
+        private async Task SoftDeleteEmptyStudentPermissionAsync(TblStudentPermission permission, string operatorUsername)
+        {
+            if (permission.IsDelete) return;
+
+            bool hasSchedule = await ctx.TblSchedule.AnyAsync(s => s.StudentPermissionId == permission.Id && !s.IsDelete);
+            bool hasFee = await ctx.TblStudentPermissionFee.AnyAsync(f => f.StudentPermissionId == permission.Id && !f.IsDelete);
+            bool hasAttendance = await ctx.TblAttendance.AnyAsync(a => a.StudentPermissionId == permission.Id && !a.IsDelete);
+            if (hasSchedule || hasFee || hasAttendance)
+            {
+                log.LogInformation($"Keep original StudentPermission {permission.Id} after rebind. Schedule:{hasSchedule}, Fee:{hasFee}, Attendance:{hasAttendance}");
+                return;
+            }
+
+            permission.IsDelete = true;
+            await ctx.SaveChangesAsync();
+            log.LogInformation($"Soft deleted empty StudentPermission {permission.Id} after rebind. UserId:{permission.UserId}");
+            auditLog.WriteAuditLog(AuditActType.Modify, $"調課後原門禁權限已無課表，自動軟刪除. StudentPermissionId: {permission.Id}", operatorUsername);
+        }
+
+        /// <summary>
+        /// 調課後老師原時段權限已沒有任何課表時軟刪除。
+        /// 同時段還有其他學生（團體課）的老師課表時，課表數不為 0，會保留。
+        /// </summary>
+        private async Task SoftDeleteEmptyTeacherPermissionAsync(TblStudentPermission teacherPermission, string operatorUsername)
+        {
+            if (teacherPermission.IsDelete) return;
+
+            bool hasSchedule = await ctx.TblSchedule.AnyAsync(s => s.StudentPermissionId == teacherPermission.Id && !s.IsDelete);
+            if (hasSchedule) return;
+
+            teacherPermission.IsDelete = true;
+            await ctx.SaveChangesAsync();
+            log.LogInformation($"Soft deleted empty teacher permission {teacherPermission.Id} after rebind. TeacherId:{teacherPermission.UserId}");
+            auditLog.WriteAuditLog(AuditActType.Modify, $"調課後老師原門禁權限已無課表，自動軟刪除. PermissionId: {teacherPermission.Id}", operatorUsername);
         }
 
         /// <summary>
