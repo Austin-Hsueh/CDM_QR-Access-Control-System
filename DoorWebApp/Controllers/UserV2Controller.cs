@@ -57,7 +57,6 @@ namespace DoorWebApp.Controllers
         /// 取得使用者清單(含角色資訊)
         /// </summary>
         /// <returns></returns>
-        [AllowAnonymous]
         [HttpPost("v2/Users")]
         public IActionResult GetAllUsersWithRoles(ReqPagingDTO data)
         {
@@ -178,7 +177,6 @@ namespace DoorWebApp.Controllers
         /// 取得學生清單(含角色資訊)
         /// </summary>
         /// <returns></returns>
-        [AllowAnonymous]
         [HttpPost("v2/Students")]
         public IActionResult GetAllStudentsWithRoles(ReqPagingDTO data)
         {
@@ -299,7 +297,6 @@ namespace DoorWebApp.Controllers
         /// 取得教師清單(含角色資訊)
         /// </summary>
         /// <returns></returns>
-        [AllowAnonymous]
         [HttpPost("v2/Teachers")]
         public IActionResult GetAllTeachersWithRoles(ReqPagingDTO data)
         {
@@ -420,10 +417,13 @@ namespace DoorWebApp.Controllers
         /// 取得使用者清單(含角色資訊)
         /// </summary>
         /// <returns></returns>
-        [AllowAnonymous]
+        [Authorize]
         [HttpPost("v2/User/{UserId}")]
-        public IActionResult GetUserWithRoles(int UserId)
+        public async Task<IActionResult> GetUserWithRoles(int UserId)
         {
+            var actor = await UserAccess.LoadAsync(ctx, this.User);
+            if (actor == null || (!actor.IsAdmin && actor.Id != UserId)) return Forbid();
+
             APIResponse<ResGetAllUsersInfoDTO> res = new APIResponse<ResGetAllUsersInfoDTO>();
 
             try
@@ -506,6 +506,7 @@ namespace DoorWebApp.Controllers
         /// </summary>
         /// <param name="SiteDTO"></param>
         /// <returns></returns>
+        [Authorize(Policy = UserAccess.AdminPolicy)]
         [HttpPost("v2/User")]
         public async Task<IActionResult> AddUser(ReqNewUserDTO UserDTO)
         {

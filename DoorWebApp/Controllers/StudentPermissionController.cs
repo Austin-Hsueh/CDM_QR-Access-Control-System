@@ -57,14 +57,18 @@ namespace DoorWebApp.Controllers
         /// 取得所有學生門禁時間清單()
         /// </summary>
         /// <returns></returns>
-        [AllowAnonymous]
+        [Authorize]
         [HttpPost("v1/StudentPermissions")]
         public async Task<IActionResult> GetAllStudentPermissions(ReqPagingDTO data)
         {
             APIResponse<PagingDTO<ResGetAllStudentPermissionDTO>> res = new APIResponse<PagingDTO<ResGetAllStudentPermissionDTO>>();
 
+            var actor = await UserAccess.LoadAsync(ctx, User);
+            if (actor == null) return Forbid();
+
             /// 1. 查詢
             var users = await ctx.TblUsers
+            .Where(x => actor.IsAdmin || x.Id == actor.Id)
             .Include(x => x.StudentPermissions)
             .ThenInclude(x => x.PermissionGroups)
             .Include(x => x.Roles)

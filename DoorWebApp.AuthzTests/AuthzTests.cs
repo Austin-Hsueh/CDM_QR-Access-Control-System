@@ -13,12 +13,11 @@ namespace DoorWebApp.AuthzTests
     /// <summary>
     /// 全路由授權結構測試（authz 審查 2026-11-25）。
     /// 列舉所有 controller 端點，不帶憑證各打一次，必須回 401/403/404。
-    /// 刻意公開放 PublicWhitelist；審查確認匿名可達的漏洞放 KnownUnprotected（另有 skip 測試追蹤）。
+    /// 刻意公開的端點放 PublicWhitelist，曾缺少授權的端點另跑回歸測試。
     /// WebApplicationFactory 為行程內 test client，不經真 socket／反向代理。
     /// </summary>
     public class AuthzTests : IClassFixture<TestAppFactory>
     {
-        private const string KnownVuln = "已知漏洞，見 authz 審查 2026-11-25";
         private readonly TestAppFactory factory;
         private readonly ITestOutputHelper output;
 
@@ -28,14 +27,14 @@ namespace DoorWebApp.AuthzTests
             this.output = output;
         }
 
-        // 刻意公開：登入、忘記密碼（機制本身另列發現）
+        // 登入頁會匿名申請重設密碼，驗證流程依 #3313 審查決議另案處理。
         public static readonly HashSet<string> PublicWhitelist = new()
         {
             "POST api/v1/User/login",
             "POST api/v1/User/resetPassword",
         };
 
-        // 審查確認匿名可達的端點；修好一支就移除
+        // 保留原回歸測試的輸入，避免清空後迴圈不再檢查任何端點。
         public static readonly HashSet<string> KnownUnprotected = new()
         {
             "GET api/pdf/v1/CompanyProfitSummary",
@@ -145,7 +144,7 @@ namespace DoorWebApp.AuthzTests
             Assert.Empty(failures);
         }
 
-        [Fact(Skip = KnownVuln)]
+        [Fact]
         public async Task KnownUnprotected_ShouldRejectAnonymous()
         {
             var failures = new List<string>();
@@ -165,9 +164,9 @@ namespace DoorWebApp.AuthzTests
             Assert.Equal(HttpStatusCode.Unauthorized, await SendAnonymous("PATCH", "api/v1/UpdateAttend"));
         }
 
-        // ---- 漏洞重現（紅，commit 時 skip） ----
+        // ---- 使用者清單回歸測試 ----
 
-        [Fact(Skip = KnownVuln)]
+        [Fact]
         public async Task Vuln_AnonymousCanListAllUsers()
         {
             using (var scope = factory.Services.CreateScope())

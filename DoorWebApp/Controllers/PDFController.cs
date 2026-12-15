@@ -15,6 +15,7 @@ namespace DoorWebApp.Controllers
 {
     [Route("api/pdf/")]
     [ApiController]
+    [Microsoft.AspNetCore.Authorization.Authorize(Policy = UserAccess.AdminPolicy)]
     public class PDFController : ControllerBase
     {
         private readonly ILogger<PDFController> _log;

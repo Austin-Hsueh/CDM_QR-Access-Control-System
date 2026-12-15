@@ -385,7 +385,6 @@ namespace DoorWebApp.Controllers
         /// 取得使用者清單(下拉選單)
         /// </summary>
         /// <returns></returns>
-        [AllowAnonymous]
         [HttpGet("v1/UsersOptions")]
         public async Task<IActionResult> GetAllUsersUsersOptions()
         {
@@ -429,7 +428,6 @@ namespace DoorWebApp.Controllers
         /// 取得使用者清單(含角色資訊)
         /// </summary>
         /// <returns></returns>
-        [AllowAnonymous]
         [HttpPost("v1/Users")]
         public IActionResult GetAllUsersWithRoles(ReqPagingDTO data)
         {
@@ -671,7 +669,6 @@ namespace DoorWebApp.Controllers
         /// 取得使用者權限清單by 門id
         /// </summary>
         /// <returns></returns>
-        [AllowAnonymous]
         [HttpGet("v1/Users/Door/{GroupId}")]
         public IActionResult GroupPermission(int GroupId)
         {
@@ -778,6 +775,7 @@ namespace DoorWebApp.Controllers
         /// </summary>
         /// <param name="SiteDTO"></param>
         /// <returns></returns>
+        [Authorize(Policy = UserAccess.AdminPolicy)]
         [HttpPost("v1/User")]
         public async Task<IActionResult> AddUser(ReqNewUserDTO UserDTO)
         {
@@ -2151,6 +2149,7 @@ namespace DoorWebApp.Controllers
         /// </summary>
         /// <param name="UserDTOs"></param>
         /// <returns></returns>
+        [Authorize(Policy = UserAccess.AdminPolicy)]
         [HttpPost("v1/Userss")]
         public async Task<IActionResult> AddUsers(List<ReqNewUserDTO> UserDTOs)
         {
@@ -2307,7 +2306,6 @@ namespace DoorWebApp.Controllers
         /// 顯示學生各狀態(在學, 停課, 約課)
         /// </summary>
         /// <returns></returns>
-        [AllowAnonymous]
         [HttpGet("v1/Users/StudentTypeCount")]
         public IActionResult StudentTypeCount()
         {
@@ -2341,6 +2339,8 @@ namespace DoorWebApp.Controllers
         /// <summary>
         /// 新增子帳號到家長
         /// </summary>
+        // 新關聯沒有既存的擁有權可供驗證，僅管理員可建立。
+        [Authorize(Policy = UserAccess.AdminPolicy)]
         [HttpPost("v1/User/AddChild")]
         public IActionResult AddChild([FromBody] ReqUserParentChildDTO dto)
         {
@@ -2373,12 +2373,16 @@ namespace DoorWebApp.Controllers
         /// 移除子帳號與家長關聯
         /// </summary>
         [HttpPost("v1/User/RemoveChild")]
-        public IActionResult RemoveChild([FromBody] ReqUserParentChildDTO dto)
+        public async Task<IActionResult> RemoveChild([FromBody] ReqUserParentChildDTO dto)
         {
+            var actor = await UserAccess.LoadAsync(ctx, User);
+            if (actor == null) return Forbid();
+
             var res = new APIResponse<object>();
             try
             {
-                var child = ctx.TblUsers.FirstOrDefault(x => x.Id == dto.childId && x.IsDelete == false);
+                var child = await ctx.TblUsers.FirstOrDefaultAsync(x => x.Id == dto.childId && !x.IsDelete
+                    && (actor.IsAdmin || x.ParentId == actor.Id));
                 if (child == null)
                 {
                     res.result = APIResultCode.user_not_found;

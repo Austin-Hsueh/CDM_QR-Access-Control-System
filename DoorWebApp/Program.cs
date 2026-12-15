@@ -27,6 +27,13 @@ namespace DoorWebApp
 
             // Add services to the container.
             builder.Services.AddControllers();
+            builder.Services.AddScoped<Microsoft.AspNetCore.Authorization.IAuthorizationHandler, AdminHandler>();
+            builder.Services.AddAuthorization(options =>
+            {
+                options.FallbackPolicy = options.DefaultPolicy;
+                options.AddPolicy(UserAccess.AdminPolicy, policy =>
+                    policy.RequireAuthenticatedUser().AddRequirements(new AdminRequirement()));
+            });
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen();
             builder.Services.AddTransient<AuditLogWritter>();
@@ -229,7 +236,7 @@ namespace DoorWebApp
             //}
             //else
             //{
-            app.MapFallbackToFile("index.html");
+            app.MapFallbackToFile("index.html").AllowAnonymous();
             //}
 
             app.Run();
